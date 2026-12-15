@@ -337,6 +337,7 @@ function parseRequestBody(body, rawBody) {
   // actual JSON payload in rawBody. Prefer rawBody so the empty object cannot mask it.
   for (let candidate of [rawBody, body]) {
     if (Buffer.isBuffer(candidate)) candidate = candidate.toString("utf8");
+    else if (candidate instanceof Uint8Array) candidate = Buffer.from(candidate).toString("utf8");
     if (typeof candidate === "string") {
       try {
         candidate = JSON.parse(candidate);
