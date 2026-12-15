@@ -1422,11 +1422,30 @@
     const postApi = async (path, body) => {
       const response = await fetch(`${apiBaseUrl}/${path}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json;charset=UTF-8',
+        },
         body: JSON.stringify(body),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `Pieprasījums neizdevās (${response.status}).`);
+      const text = await response.text();
+      let result = null;
+      if (text) {
+        try {
+          result = JSON.parse(text);
+        } catch {
+          if (response.status >= 500) {
+            throw new Error('Servera kļūda. Lūdzu, mēģiniet vēlreiz pēc brīža.');
+          }
+          throw new Error(`Serveris atgrieza nederīgu atbildi (${response.status}).`);
+        }
+      }
+      if (!response.ok) {
+        throw new Error(result?.error || `Pieprasījums neizdevās (${response.status}).`);
+      }
+      if (!result || typeof result !== 'object') {
+        throw new Error('Serveris atgrieza nederīgu atbildi.');
+      }
       return result;
     };
 
